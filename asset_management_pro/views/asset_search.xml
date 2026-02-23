@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_asset_search" model="ir.ui.view">
+        <field name="name">asset.management.search</field>
+        <field name="model">asset.management</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Asset Name"/>
+                <field name="asset_code" string="Asset Code"/>
+                <field name="category_id" string="Category"/>
+                <field name="custodian_id" string="Custodian"/>
+                <field name="department_id" string="Department"/>
+                <filter string="Draft" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Active" name="filter_active" domain="[('state','=','active')]"/>
+                <filter string="Maintenance" name="filter_maintenance" domain="[('state','=','maintenance')]"/>
+                <filter string="Disposed" name="filter_disposed" domain="[('state','=','disposed')]"/>
+                <filter string="Group by Category" name="groupby_category" context="{'group_by':'category_id'}"/>
+                <filter string="Group by Department" name="groupby_dept" context="{'group_by':'department_id'}"/>
+                <filter string="Group by Status" name="groupby_state" context="{'group_by':'state'}"/>
+                <filter string="Group by Custodian" name="groupby_custodian" context="{'group_by':'custodian_id'}"/>
+            </search>
+        </field>
+    </record>
+
+</odoo>

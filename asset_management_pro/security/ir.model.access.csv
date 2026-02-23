@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_asset,asset,model_asset_management,,1,1,1,1
+access_category,category,model_asset_category,,1,1,1,1
+access_transfer,transfer,model_asset_transfer,,1,1,1,1
+access_transfer_reject_wizard,transfer_reject_wizard,model_asset_transfer_reject_wizard,,1,1,1,1
+access_maintenance,maintenance,model_asset_maintenance,,1,1,1,1
+access_depreciation,depreciation,model_asset_depreciation,,1,1,1,1

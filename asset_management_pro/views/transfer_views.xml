@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_transfer_list" model="ir.ui.view">
+        <field name="name">asset.transfer.list</field>
+        <field name="model">asset.transfer</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Asset Transfers">
+                <field name="name"/>
+                <field name="asset_id"/>
+                <field name="from_employee"/>
+                <field name="to_employee"/>
+                <field name="to_department"/>
+                <field name="transfer_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_transfer_form" model="ir.ui.view">
+        <field name="name">asset.transfer.form</field>
+        <field name="model">asset.transfer</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Asset Transfer">
+                <header>
+                    <button name="action_submit" string="Submit for Approval"
+                            type="object" invisible="state != 'draft'" class="btn-primary"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            invisible="state != 'submitted'" class="btn-primary"
+                            groups="base.group_system"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'submitted'" groups="base.group_system"/>
+                    <button name="action_done" string="Mark as Done" type="object"
+                            invisible="state != 'approved'" class="btn-primary"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('submitted','rejected')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Transfer Details">
+                            <field name="name" readonly="1"/>
+                            <field name="asset_id"/>
+                            <field name="transfer_date"/>
+                            <field name="reason"/>
+                        </group>
+                        <group string="From">
+                            <field name="from_employee"/>
+                            <field name="from_department" readonly="1"/>
+                            <field name="from_location"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="To">
+                            <field name="to_employee"/>
+                            <field name="to_department" readonly="1"/>
+                            <field name="to_location"/>
+                        </group>
+                        <group string="Approval Info" invisible="state == 'draft'">
+                            <field name="approved_by" readonly="1"/>
+                            <field name="approved_date" readonly="1"/>
+                            <field name="rejected_reason" readonly="1"
+                                   invisible="state != 'rejected'"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_transfer_reject_wizard" model="ir.ui.view">
+        <field name="name">asset.transfer.reject.wizard.form</field>
+        <field name="model">asset.transfer.reject.wizard</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Reject Transfer">
+                <group>
+                    <field name="transfer_id" readonly="1"/>
+                    <field name="reason" required="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_reject" string="Confirm Rejection"
+                            type="object" class="btn-danger"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_transfer" model="ir.actions.act_window">
+        <field name="name">Asset Transfers</field>
+        <field name="res_model">asset.transfer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

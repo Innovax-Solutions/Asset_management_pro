@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="seq_asset_management" model="ir.sequence">
+        <field name="name">Asset Management</field>
+        <field name="code">asset.management</field>
+        <field name="prefix">ASSET/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_asset_transfer" model="ir.sequence">
+        <field name="name">Asset Transfer</field>
+        <field name="code">asset.transfer</field>
+        <field name="prefix">TRF/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_asset_maintenance" model="ir.sequence">
+        <field name="name">Asset Maintenance</field>
+        <field name="code">asset.maintenance</field>
+        <field name="prefix">MAINT/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

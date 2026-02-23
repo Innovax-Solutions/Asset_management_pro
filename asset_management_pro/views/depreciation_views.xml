@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_depreciation_list" model="ir.ui.view">
+        <field name="name">asset.depreciation.list</field>
+        <field name="model">asset.depreciation</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Depreciation Lines">
+                <field name="asset_id"/>
+                <field name="date"/>
+                <field name="method"/>
+                <field name="amount"/>
+                <field name="remaining_value"/>
+                <field name="move_id"/>
+                <field name="state"/>
+                <button name="action_post" string="Post" type="object"
+                        invisible="state == 'posted'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_depreciation_form" model="ir.ui.view">
+        <field name="name">asset.depreciation.form</field>
+        <field name="model">asset.depreciation</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Depreciation Entry">
+                <header>
+                    <button name="action_post" string="Post" type="object"
+                            invisible="state == 'posted'" class="btn-primary"/>
+                    <button name="action_reset_draft" string="Reset to Draft"
+                            type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="asset_id"/>
+                        <field name="date"/>
+                        <field name="method"/>
+                        <field name="amount"/>
+                        <field name="remaining_value" readonly="1"/>
+                        <field name="move_id" readonly="1"/>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_depreciation" model="ir.actions.act_window">
+        <field name="name">Depreciation</field>
+        <field name="res_model">asset.depreciation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

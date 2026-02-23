@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_asset_list" model="ir.ui.view">
+        <field name="name">asset.management.list</field>
+        <field name="model">asset.management</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Assets">
+                <field name="asset_code"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="custodian_id"/>
+                <field name="department_id"/>
+                <field name="location"/>
+                <field name="purchase_value"/>
+                <field name="current_value"/>
+                <field name="purchase_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_asset_form" model="ir.ui.view">
+        <field name="name">asset.management.form</field>
+        <field name="model">asset.management</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Asset">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            invisible="state != 'draft'" class="btn-primary"/>
+                    <button name="action_activate" string="Activate" type="object"
+                            invisible="state != 'confirmed'" class="btn-primary"/>
+                    <button name="action_set_maintenance" string="Send to Maintenance"
+                            type="object" invisible="state != 'active'"/>
+                    <button name="action_reactivate" string="Reactivate" type="object"
+                            invisible="state != 'maintenance'"/>
+                    <button name="action_dispose" string="Dispose" type="object"
+                            invisible="state in ('draft','disposed')"
+                            confirm="This will write off the asset. Are you sure?"/>
+                    <button name="action_set_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_print_label" string="🖨 Print Label"
+                            type="object" class="btn-secondary"/>
+                    <button name="action_generate_depreciation_schedule"
+                            string="Generate Depreciation Schedule" type="object"
+                            invisible="state not in ('confirmed','active')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,active,disposed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_transfers" type="object"
+                                class="oe_stat_button" icon="fa-exchange">
+                            <field name="transfer_count" widget="statinfo" string="Transfers"/>
+                        </button>
+                        <button name="action_view_maintenance" type="object"
+                                class="oe_stat_button" icon="fa-wrench">
+                            <field name="maintenance_count" widget="statinfo" string="Maintenance"/>
+                        </button>
+                        <button name="action_view_journal_entries" type="object"
+                                class="oe_stat_button" icon="fa-book">
+                            <field name="journal_entry_count" widget="statinfo" string="Journal Entries"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Asset Information">
+                            <field name="name"/>
+                            <field name="asset_code"/>
+                            <field name="category_id"/>
+                            <field name="serial_number"/>
+                            <field name="vendor_id"/>
+                            <field name="description"/>
+                        </group>
+                        <group string="Financial">
+                            <field name="purchase_value"/>
+                            <field name="salvage_value"/>
+                            <field name="current_value"/>
+                            <field name="total_depreciated"/>
+                            <field name="purchase_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Depreciation Settings">
+                            <field name="depreciation_method"/>
+                            <field name="depreciation_rate"
+                                   invisible="depreciation_method != 'declining'"/>
+                            <field name="useful_life_years"/>
+                            <field name="in_service_date"/>
+                            <field name="end_of_life_date"/>
+                        </group>
+                        <group string="Location and Custodian">
+                            <field name="custodian_id"/>
+                            <field name="department_id"/>
+                            <field name="location"/>
+                            <field name="warranty_expiry"/>
+                        </group>
+                    </group>
+                    <group string="Identification">
+                        <field name="barcode"
+                               help="Scan barcode sticker on asset"/>
+                        <field name="qr_code"
+                               help="QR code value for this asset"/>
+                        <field name="rfid_tag"
+                               help="RFID tag UID — scan with RFID reader to identify asset"/>
+                    </group>
+                    <notebook>
+                        <page string="Depreciation Schedule">
+                            <field name="depreciation_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="method"/>
+                                    <field name="amount"/>
+                                    <field name="remaining_value" readonly="1"/>
+                                    <field name="note"/>
+                                    <field name="state"/>
+                                    <field name="move_id" readonly="1"/>
+                                    <button name="action_post" string="Post" type="object"
+                                            invisible="state == 'posted'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_asset" model="ir.actions.act_window">
+        <field name="name">Assets</field>
+        <field name="res_model">asset.management</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

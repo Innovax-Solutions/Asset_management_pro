@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_report_asset_label" model="ir.actions.report">
+        <field name="name">Asset Barcode Label</field>
+        <field name="model">asset.management</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">asset_management_pro.report_asset_label</field>
+        <field name="report_file">asset_management_pro.report_asset_label</field>
+        <field name="binding_model_id" ref="model_asset_management"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_asset_label">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <style>
+                    body{font-family:Arial,sans-serif;background:#f0f0f0;margin:0;padding:20px;}
+                    .card{width:380px;margin:20px auto;background:white;border:2px solid #1B3A6B;
+                          border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,.15);}
+                    .hdr{background:#1B3A6B;color:white;padding:12px;border-radius:8px;
+                         text-align:center;margin-bottom:16px;}
+                    .hdr h2{margin:0;font-size:20px;letter-spacing:3px;}
+                    .hdr p{margin:4px 0 0;font-size:10px;opacity:.8;}
+                    .sec{font-size:10px;font-weight:bold;color:#555;text-align:center;
+                         margin:12px 0 6px;letter-spacing:2px;}
+                    .code-box{text-align:center;margin:8px 0;}
+                    .code-box img{border:1px solid #eee;padding:6px;border-radius:4px;
+                                  max-width:100%;}
+                    table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px;}
+                    td{padding:5px 8px;border:1px solid #e0e0e0;}
+                    tr:nth-child(odd) td{background:#f8f8f8;}
+                    .lbl{font-weight:bold;color:#1B3A6B;width:38%;}
+                    .badge{display:inline-block;padding:2px 10px;border-radius:4px;
+                           font-size:10px;font-weight:bold;color:white;}
+                    hr{border:none;border-top:1px dashed #ccc;margin:12px 0;}
+                    .bc-text{font-family:monospace;font-size:11px;text-align:center;
+                             letter-spacing:2px;color:#333;margin-top:2px;}
+                    .footer{text-align:center;font-size:8px;color:#aaa;margin-top:12px;
+                            padding-top:8px;border-top:1px solid #eee;}
+                    .unavail{background:#f5f5f5;color:#999;font-size:10px;text-align:center;
+                             padding:16px;border:1px dashed #ccc;border-radius:4px;}
+                </style>
+            </head>
+            <body>
+                <t t-foreach="docs" t-as="asset">
+                    <t t-set="qr_src"   t-value="asset._get_qr_src(asset.asset_code)"/>
+                    <t t-set="bc_src"   t-value="asset._get_barcode_svg(asset.barcode or asset.asset_code)"/>
+                    <t t-set="rfid_src" t-value="asset._get_barcode_svg(asset.rfid_tag) if asset.rfid_tag else None"/>
+
+                    <div class="card">
+                        <!-- Header -->
+                        <div class="hdr">
+                            <h2>ASU ASSETS</h2>
+                            <p>Asset Management System</p>
+                        </div>
+
+                        <!-- QR CODE -->
+                        <div class="sec">— QR CODE —</div>
+                        <div class="code-box">
+                            <t t-if="qr_src">
+                                <img t-att-src="qr_src" style="width:150px;height:150px;"/>
+                            </t>
+                            <t t-else="">
+                                <div class="unavail">QR Code unavailable</div>
+                            </t>
+                        </div>
+                        <div class="bc-text"><t t-esc="asset.asset_code"/></div>
+
+                        <hr/>
+
+                        <!-- DETAILS TABLE -->
+                        <table>
+                            <tr>
+                                <td class="lbl">Asset Code</td>
+                                <td style="font-weight:bold;font-size:13px;letter-spacing:1px;">
+                                    <t t-esc="asset.asset_code"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">Asset Name</td>
+                                <td><t t-esc="asset.name"/></td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">Category</td>
+                                <td><t t-esc="asset.category_id.name"/></td>
+                            </tr>
+                            <tr t-if="asset.serial_number">
+                                <td class="lbl">Serial No.</td>
+                                <td><t t-esc="asset.serial_number"/></td>
+                            </tr>
+                            <tr t-if="asset.location">
+                                <td class="lbl">Location</td>
+                                <td><t t-esc="asset.location"/></td>
+                            </tr>
+                            <tr t-if="asset.custodian_id">
+                                <td class="lbl">Custodian</td>
+                                <td><t t-esc="asset.custodian_id.name"/></td>
+                            </tr>
+                            <tr t-if="asset.rfid_tag">
+                                <td class="lbl">RFID Tag</td>
+                                <td style="font-family:monospace;"><t t-esc="asset.rfid_tag"/></td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">Status</td>
+                                <td>
+                                    <t t-set="sl" t-value="dict(asset._fields['state'].selection).get(asset.state)"/>
+                                    <span class="badge" t-att-style="
+                                        'background:#4CAF50;' if asset.state == 'active' else
+                                        'background:#FF9800;' if asset.state == 'maintenance' else
+                                        'background:#f44336;' if asset.state == 'disposed' else
+                                        'background:#2196F3;' if asset.state == 'confirmed' else
+                                        'background:#9E9E9E;'
+                                    "><t t-esc="sl"/></span>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <hr/>
+
+                        <!-- BARCODE (Code128 SVG - real scannable) -->
+                        <div class="sec">— BARCODE —</div>
+                        <div class="code-box">
+                            <t t-if="bc_src">
+                                <img t-att-src="bc_src" style="width:100%;height:70px;"/>
+                            </t>
+                            <t t-else="">
+                                <div class="unavail">Barcode unavailable</div>
+                            </t>
+                        </div>
+
+                        <!-- RFID BARCODE (only shown if RFID tag is filled) -->
+                        <t t-if="asset.rfid_tag">
+                            <hr/>
+                            <div class="sec">— RFID TAG BARCODE —</div>
+                            <div class="code-box">
+                                <t t-if="rfid_src">
+                                    <img t-att-src="rfid_src" style="width:100%;height:70px;"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="unavail">RFID Barcode unavailable</div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <div class="footer">
+                            Scan QR or barcode to identify this asset • Asu Assets Pro
+                        </div>
+                    </div>
+                </t>
+            </body>
+        </html>
+    </template>
+
+</odoo>

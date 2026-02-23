@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem id="menu_asset_root" name="Assets" sequence="50"
+              />
+
+    <menuitem id="menu_asset_assets" name="Assets"
+              parent="menu_asset_root" action="action_asset" sequence="10"/>
+
+    <menuitem id="menu_asset_transfers" name="Transfers"
+              parent="menu_asset_root" action="action_transfer" sequence="20"/>
+
+    <menuitem id="menu_asset_maintenance" name="Maintenance"
+              parent="menu_asset_root" action="action_maintenance" sequence="30"/>
+
+    <menuitem id="menu_asset_depreciation" name="Depreciation"
+              parent="menu_asset_root" action="action_depreciation" sequence="40"/>
+
+    <menuitem id="menu_asset_config" name="Configuration"
+              parent="menu_asset_root" sequence="100"/>
+
+    <menuitem id="menu_asset_categories" name="Asset Categories"
+              parent="menu_asset_config" action="action_category" sequence="10"/>
+
+</odoo>
